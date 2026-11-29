@@ -34,11 +34,11 @@ jobs:
 
       # 4. Code quality checks
       - name: Run pre-commit checks
-        run: uv run pre-commit run --all-files --hook-stage pre-commit
+        run: make check
 
       # 5. Automated tests
       - name: Run Python tests
-        run: uv run pytest -v
+        run: make test
 
 
   build:

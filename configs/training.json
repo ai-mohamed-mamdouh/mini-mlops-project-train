@@ -21,5 +21,5 @@
     ],
     "artifact_dir": "artifacts",
     "experiment_name": "wine-classification",
-    "enable_tracking": false
+    "enable_tracking": true
 }

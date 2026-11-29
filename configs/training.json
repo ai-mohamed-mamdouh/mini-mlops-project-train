@@ -2,7 +2,7 @@
     "dataset_name": "wine",
     "test_size": 0.2,
     "random_state": 42,
-    "model_name": "LogisticRegression",
+    "model_name": "logistic_regression",
     "model_params": {
         "C": 1.0,
         "solver": "lbfgs",
@@ -21,5 +21,5 @@
     ],
     "artifact_dir": "artifacts",
     "experiment_name": "wine-classification",
-    "enable_tracking": true
+    "enable_tracking": false
 }

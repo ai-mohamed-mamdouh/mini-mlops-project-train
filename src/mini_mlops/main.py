@@ -39,9 +39,9 @@ def main() -> None:
     pre_processor = StandardScalerStrategy()
 
     # Model
-    model = ModelFactory().create(
+    model = ModelFactory.create(
         config.model_name,
-        config.model_params,
+        **config.model_params,
     )
 
     # Evaluation Dependencies

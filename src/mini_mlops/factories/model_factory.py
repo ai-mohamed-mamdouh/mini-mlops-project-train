@@ -1,17 +1,40 @@
-from typing import Any
+from typing import ClassVar
 
+from sklearn.base import BaseEstimator
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
 
-from .protocols import TrainableModel
+from mini_mlops.models.loader import (
+    LocalModelLoader,
+    MLflowModelLoader,
+)
+from mini_mlops.models.protocols import ModelLoader
 
 
 class ModelFactory:
-    def create(self, model_name: str, model_params: dict[str, Any]) -> TrainableModel:
-        if model_name == "LogisticRegression":
-            return LogisticRegression(**model_params)
+    _models: ClassVar[dict[str, type[BaseEstimator]]] = {
+        "logistic_regression": LogisticRegression,
+        "linear_regression": LinearRegression,
+        "random_forest": RandomForestClassifier,
+    }
 
-        elif model_name == "RandomForestClassifier":
-            return RandomForestClassifier(**model_params)
-        else:
-            raise ValueError("enter true model name ")
+    _loaders: ClassVar[dict[str, type[ModelLoader]]] = {
+        "local": LocalModelLoader,
+        "mlflow": MLflowModelLoader,
+    }
+
+    @classmethod
+    def create(cls, name: str, **params):
+        if name not in cls._models:
+            raise ValueError(f"Unknown model: {name}")
+
+        return cls._models[name](**params)
+
+    @classmethod
+    def load(cls, source: str, **params):
+        if source not in cls._loaders:
+            raise ValueError(f"Unknown source: {source}")
+
+        loader = cls._loaders[source](**params)
+
+        return loader.load()

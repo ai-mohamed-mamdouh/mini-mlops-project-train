@@ -22,10 +22,11 @@ def main() -> None:
     load_dotenv()
 
     # Configuration
-    config_path = Path(os.getenv("TRAINING_CONFIG_PATH", "configs/training.json"))
+    MLFLOW_TRACKING_URI = os.environ["MLFLOW_TRACKING_URI"]
     DATA_PATH = Path(os.environ["DATA_PATH"])
     # ARTIFACT_DIR = str(os.environ["ARTIFACT_DIR"])
-    MLFLOW_TRACKING_URI = os.environ["MLFLOW_TRACKING_URI"]
+
+    config_path = Path(os.getenv("TRAINING_CONFIG_PATH", "configs/training.json"))
     config = load_training_config(config_path)
 
     # Data Dependencies

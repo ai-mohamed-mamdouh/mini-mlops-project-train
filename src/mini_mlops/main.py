@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from mini_mlops.adapters.artifact_stores import LocalArtifactStore
 from mini_mlops.adapters.experiment_trackers import MLflowTracker
 from mini_mlops.config.loader import load_training_config
-from mini_mlops.data.loader import LocalDatasetLoader
+from mini_mlops.data.loader import DVCDatasetLoader
 from mini_mlops.data.splitter import TrainTestSplitter
 from mini_mlops.evaluation.evaluator import ModelEvaluator
 from mini_mlops.factories.metric_factory import MetricFactory
@@ -22,15 +22,22 @@ def main() -> None:
     load_dotenv()
 
     # Configuration
+    TRAINING_CONFIG_PATH = os.environ["TRAINING_CONFIG_PATH"]
     MLFLOW_TRACKING_URI = os.environ["MLFLOW_TRACKING_URI"]
-    DATA_PATH = Path(os.environ["DATA_PATH"])
+    # DATA_PATH = Path(os.environ["DATA_PATH"])
     # ARTIFACT_DIR = str(os.environ["ARTIFACT_DIR"])
 
-    config_path = Path(os.getenv("TRAINING_CONFIG_PATH", "configs/training.json"))
-    config = load_training_config(config_path)
+    config = load_training_config(Path(TRAINING_CONFIG_PATH))
 
     # Data Dependencies
-    data_loader = LocalDatasetLoader(data_path=DATA_PATH)
+    if config.data_source == "dvc":
+        data_loader = DVCDatasetLoader(
+            repo=os.environ["DVC_REPO"],
+            path=os.environ["DVC_DATA_PATH"],
+            rev=os.environ["DVC_REV"],
+            remote=os.environ["DVC_REMOTE"],
+            remote_url=os.getenv("DVC_REMOTE_URL"),
+        )
 
     splitter = TrainTestSplitter(
         test_size=config.test_size,

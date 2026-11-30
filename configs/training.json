@@ -21,5 +21,7 @@
     ],
     "artifact_dir": "artifacts",
     "experiment_name": "wine-classification",
-    "enable_tracking": true
+
+    "enable_tracking": false,
+    "data_source": "dvc"
 }

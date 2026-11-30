@@ -1,4 +1,6 @@
-import dvc
+from pathlib import Path
+
+import dvc.api
 import pandas as pd
 from sklearn.datasets import load_wine
 
@@ -12,7 +14,7 @@ class SklearnWineDatasetLoader:
 
 
 class LocalDatasetLoader:
-    def __init__(self, data_path: str):
+    def __init__(self, data_path: Path | str):
         self.data_path = data_path
 
     def load_data(self) -> tuple[pd.DataFrame, pd.Series]:
@@ -23,11 +25,12 @@ class LocalDatasetLoader:
 
 
 class DVCDatasetLoader:
-    def __init__(self, repo, path, rev, remote):
+    def __init__(self, repo, path, rev, remote, remote_url=None):
         self.repo = repo
         self.path = path
         self.rev = rev
         self.remote = remote
+        self.remote_url = remote_url
 
     def load_data(self) -> tuple[pd.DataFrame, pd.Series]:
         with dvc.api.open(
@@ -35,6 +38,7 @@ class DVCDatasetLoader:
             repo=self.repo,
             rev=self.rev,
             remote=self.remote,
+            remote_config=({"url": self.remote_url} if self.remote_url else None),
             mode="r",
         ) as f:
             df = pd.read_csv(f)
@@ -42,4 +46,4 @@ class DVCDatasetLoader:
         X = df.drop(columns=["target"])
         y = df["target"]
 
-        return (X, y)
+        return X, y

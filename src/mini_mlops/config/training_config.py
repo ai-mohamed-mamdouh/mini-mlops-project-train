@@ -14,6 +14,7 @@ class TrainingConfig:
     metrics: list[str]
     artifact_dir: str
     experiment_name: str
+    data_source: str = "local"
     model_params: dict[str, Any] = field(default_factory=dict)
     enable_tracking: bool = False
 

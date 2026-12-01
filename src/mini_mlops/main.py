@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from mini_mlops.adapters.artifact_stores import LocalArtifactStore
 from mini_mlops.adapters.experiment_trackers import MLflowTracker
 from mini_mlops.config.loader import load_training_config
+from mini_mlops.config.logging_config import setup_logging
 from mini_mlops.data.loader import DVCDatasetLoader
 from mini_mlops.data.splitter import TrainTestSplitter
 from mini_mlops.evaluation.evaluator import ModelEvaluator
@@ -25,16 +26,10 @@ logging.basicConfig(
 logging.getLogger("mini_mlops").setLevel(logging.INFO)
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
-logging.getLogger("asyncssh").setLevel(logging.ERROR)
-logging.getLogger("mlflow").setLevel(logging.ERROR)
-logging.getLogger("dulwich").setLevel(logging.ERROR)
-logging.getLogger("scmrepo").setLevel(logging.ERROR)
-logging.getLogger("dvc.progress").setLevel(logging.INFO)
 
 
 def main() -> None:
+    setup_logging()
     load_dotenv()
 
     # Configuration

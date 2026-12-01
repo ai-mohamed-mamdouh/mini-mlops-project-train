@@ -1,17 +1,12 @@
 {
-    "dataset_name": "wine",
-    "test_size": 0.2,
-    "random_state": 42,
+    "model_source": "mlflow",
+    "data_source": "dvc",
+    "model_uri": "models:/try_registry@champion",
+
+    "experiment_name": "wine-classification",
     "model_name": "logistic_regression",
-    "model_params": {
-        "C": 1.0,
-        "solver": "lbfgs",
-        "max_iter": 1000,
-        "fit_intercept": true,
-        "class_weight": null,
-        "tol": 0.0001,
-        "random_state": 42
-    },
+    "dataset_name": "wine",
+    
     "preprocessing": "standard_scaler",
     "metrics": [
         "accuracy",
@@ -19,9 +14,22 @@
         "recall",
         "f1"
     ],
-    "artifact_dir": "artifacts",
-    "experiment_name": "wine-classification",
 
-    "enable_tracking": false,
-    "data_source": "dvc"
+    "test_size": 0.2,
+    "random_state": 42,
+    "model_params": {
+        "n_estimators": 100,
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_split": 2,
+        "min_samples_leaf": 1,
+        "max_features": "sqrt",
+        "bootstrap": true,
+        "class_weight": null,
+        "random_state": 42,
+        "n_jobs": -1
+    },
+    
+    "artifact_dir": "artifacts",
+    "enable_tracking": true
 }

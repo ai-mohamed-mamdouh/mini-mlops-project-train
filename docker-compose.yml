@@ -4,22 +4,26 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
 
     image: mini-mlops-training:1.0
 
     env_file:
       - .env
 
-    environment:
-      MLFLOW_TRACKING_URI: http://mlflow:5000
-      DATA_PATH: /app/data/dataset.csv
-      ARTIFACT_DIR: /app/artifacts
 
-    user: "${APP_UID:-10001}:${APP_GID:-10001}"
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      DVC_REMOTE_URL: /storage/dvc
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+
     volumes:
-      - ./data/processed:/app/data:ro
-      - ./artifacts:/app/artifacts:rw
+      - ${DVC_REMOTE_URL}:/storage/dvc:ro
       - ./configs:/app/configs:ro
+      - ./artifacts:/app/artifacts:rw
 
     depends_on:
       mlflow:

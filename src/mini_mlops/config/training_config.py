@@ -13,6 +13,8 @@ class TrainingConfig:
     preprocessing: str
     metrics: list[str]
     artifact_dir: str
+    model_source: str
+    model_uri: str
     experiment_name: str
     data_source: str = "local"
     model_params: dict[str, Any] = field(default_factory=dict)

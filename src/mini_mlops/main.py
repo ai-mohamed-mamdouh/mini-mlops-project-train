@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 
@@ -17,6 +18,21 @@ from mini_mlops.workflows.evaluation_workflow import EvaluationWorkFlow
 from mini_mlops.workflows.experiment_pipeline import ExperimentPipeline
 from mini_mlops.workflows.train_workflow import TrainingWorkflow
 
+logging.basicConfig(
+    level=logging.WARNING, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+)
+
+logging.getLogger("mini_mlops").setLevel(logging.INFO)
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+logging.getLogger("asyncssh").setLevel(logging.ERROR)
+logging.getLogger("mlflow").setLevel(logging.ERROR)
+logging.getLogger("dulwich").setLevel(logging.ERROR)
+logging.getLogger("scmrepo").setLevel(logging.ERROR)
+logging.getLogger("dvc.progress").setLevel(logging.INFO)
+
 
 def main() -> None:
     load_dotenv()
@@ -24,8 +40,6 @@ def main() -> None:
     # Configuration
     TRAINING_CONFIG_PATH = os.environ["TRAINING_CONFIG_PATH"]
     MLFLOW_TRACKING_URI = os.environ["MLFLOW_TRACKING_URI"]
-    # DATA_PATH = Path(os.environ["DATA_PATH"])
-    # ARTIFACT_DIR = str(os.environ["ARTIFACT_DIR"])
 
     config = load_training_config(Path(TRAINING_CONFIG_PATH))
 
@@ -38,6 +52,7 @@ def main() -> None:
             remote=os.environ["DVC_REMOTE"],
             remote_url=os.getenv("DVC_REMOTE_URL"),
         )
+        logger.info("Data loaded successfully from '%s'.", config.data_source)
 
     splitter = TrainTestSplitter(
         test_size=config.test_size,
@@ -47,10 +62,20 @@ def main() -> None:
     pre_processor = StandardScalerStrategy()
 
     # Model
-    model = ModelFactory.create(
-        config.model_name,
-        **config.model_params,
-    )
+    if config.model_source == "mlflow":
+        model = ModelFactory.load(
+            source=config.model_source,
+            model_uri=config.model_uri,
+        )
+        logger.info("Model loaded successfully from '%s'.", config.model_uri)
+    elif config.model_source == "new":
+        model = ModelFactory.create(
+            config.model_name,
+            **config.model_params,
+        )
+        logger.info("New model created: %s", config.model_name)
+    else:
+        raise ValueError(f"Unknown model source: {config.model_source}")
 
     # Evaluation Dependencies
     evaluator = ModelEvaluator()
@@ -96,8 +121,9 @@ def main() -> None:
     # Execute Experiment
     model, result = run()
 
-    print("Evaluation Results:")
-    print(result)
+    logger.info("Evaluation Results:")
+    for metric, value in result.items():
+        logger.info("%s: %.4f", metric, value)
 
 
 if __name__ == "__main__":

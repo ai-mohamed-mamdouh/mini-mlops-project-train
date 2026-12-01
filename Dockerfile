@@ -32,15 +32,28 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Runtime stage
 FROM base AS runtime
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=builder /app/.venv /app/.venv
 
 ENV PATH="/app/.venv/bin:$PATH"
 
-RUN groupadd --gid 10001 app \
-    && useradd --uid 10001 --gid 10001 \
-        --create-home app \
-    && mkdir -p /app/artifacts \
-    && chown app:app /app/artifacts
+ARG APP_UID=1000
+ARG APP_GID=1000
+
+RUN groupadd --gid ${APP_GID} app \
+    && useradd \
+        --uid ${APP_UID} \
+        --gid ${APP_GID} \
+        --create-home \
+        --shell /bin/sh \
+        app
+
+ENV HOME=/home/app
 
 USER app
 

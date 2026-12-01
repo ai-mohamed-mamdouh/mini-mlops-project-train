@@ -1,3 +1,5 @@
+from tqdm import tqdm
+
 from mini_mlops.data.protocols import DatasetLoader
 from mini_mlops.data.splitter import TrainTestSplitter
 from mini_mlops.factories.protocols import TrainableModel
@@ -5,6 +7,8 @@ from mini_mlops.preprocessing.protocols import PreprocessingStrategy
 
 
 class ExperimentPipeline:
+    """Orchestrate the end-to-end machine learning experiment."""
+
     def __init__(
         self,
         data_loader: DatasetLoader,
@@ -14,7 +18,6 @@ class ExperimentPipeline:
         training_workflow,
         evaluation_workflow,
     ):
-
         self.data_loader = data_loader
         self.splitter = splitter
         self.pre_processor = pre_processor
@@ -23,19 +26,42 @@ class ExperimentPipeline:
         self.evaluation_workflow = evaluation_workflow
 
     def run(self):
+        """Execute the training and evaluation pipeline."""
 
-        X, y = self.data_loader.load_data()
-        X_train, X_test, y_train, y_test = self.splitter.split(X, y)
+        with tqdm(
+            total=5,
+            desc="Training Pipeline",
+            unit="stage",
+            leave=True,
+            dynamic_ncols=True,
+        ) as progress:
+            # Load dataset
+            progress.set_description("Loading dataset")
+            X, y = self.data_loader.load_data()
+            progress.update(1)
 
-        processor = self.pre_processor.create()
+            # Split dataset
+            progress.set_description("Splitting dataset")
+            X_train, X_test, y_train, y_test = self.splitter.split(X, y)
+            progress.update(1)
 
-        X_train = processor.fit_transform(X_train)
-        X_test = processor.transform(X_test)
+            # Preprocessing
+            progress.set_description("Preprocessing")
+            processor = self.pre_processor.create()
 
-        # Training
-        model = self.training_workflow.run(self.model, X_train, y_train)
+            X_train = processor.fit_transform(X_train)
+            X_test = processor.transform(X_test)
+            progress.update(1)
 
-        # Evaluation
-        results = self.evaluation_workflow.run(model, X_test, y_test)
+            # Training
+            progress.set_description("Training model")
+            model = self.training_workflow.run(self.model, X_train, y_train)
+            progress.update(1)
+
+            # Evaluation
+            progress.set_description("Evaluating model")
+            results = self.evaluation_workflow.run(model, X_test, y_test)
+            progress.set_description("Training completed")
+            progress.update(1)
 
         return model, results

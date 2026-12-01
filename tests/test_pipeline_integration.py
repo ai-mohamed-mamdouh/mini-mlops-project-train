@@ -22,8 +22,8 @@ from mini_mlops.workflows.train_workflow import TrainingWorkflow
 @pytest.mark.parametrize(
     "model_name,params",
     [
-        ("LogisticRegression", {"max_iter": 1000}),
-        ("RandomForestClassifier", {"n_estimators": 10, "random_state": 42}),
+        ("logistic_regression", {"max_iter": 1000}),
+        ("random_forest", {"n_estimators": 10, "random_state": 42}),
     ],
 )
 def test_real_pipeline_and_artifact_roundtrip(
@@ -34,7 +34,7 @@ def test_real_pipeline_and_artifact_roundtrip(
     pd.concat([X, y.rename("target")], axis=1).to_csv(path, index=False)
     training_config.model_name = model_name
     training_config.model_params = params
-    model = ModelFactory().create(model_name, params)
+    model = ModelFactory.create(model_name, **params)
     pipeline = ExperimentPipeline(
         LocalDatasetLoader(path),
         TrainTestSplitter(0.2, 42),
